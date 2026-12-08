@@ -110,7 +110,7 @@ public class FlightBookingTest {
 
             // ===== Step 6: Open the best flight =====
             resultsPage.navigateToPage(bestFlight.getPageNumber());
-            resultsPage.clickViewDetailsForFlight(bestFlight.getPositionOnPage());
+            resultsPage.clickViewDetailsByPrice(bestFlight.getPrice());
 
             // ===== Step 7: Verify "Your flight to New York" page =====
             detailsPage.waitUntilDetailsPageIsLoaded();
@@ -151,6 +151,7 @@ public class FlightBookingTest {
             }
 
         } finally {
+            driver.close();
             driver.quit();
             System.exit(0);
         }

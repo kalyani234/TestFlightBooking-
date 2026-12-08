@@ -97,21 +97,34 @@ public class FlightResultsPage extends BasePage {
         waitUntilResultsAreLoaded();
     }
 
-    public void clickViewDetailsForFlight(int positionOnPage) {
-        // Wait until buttons are visible
+    /**
+     * Clicks View details for the flight that matches the expected price.
+     */
+    public void clickViewDetailsByPrice(double expectedPrice) {
         wait.waitUntilVisible(viewDetailsButtons);
 
         List<WebElement> buttons = driver.findElements(viewDetailsButtons);
+        System.out.println("View details buttons found: " + buttons.size());
 
-        if (positionOnPage >= buttons.size()) {
-            throw new RuntimeException(
-                    "Cannot click View details. Requested position " + positionOnPage +
-                            " but only " + buttons.size() + " buttons found on the page."
-            );
+        for (WebElement button : buttons) {
+            try {
+                WebElement card = button.findElement(
+                        By.xpath("./ancestor::div[contains(@class,'Box-module__root')][1]"));
+
+                double price = extractPrice(card);
+
+                // Allow small difference due to rounding
+                if (Math.abs(price - expectedPrice) <= 2) {
+                    wait.click(button);
+                    System.out.println("Clicked View details for price: £" + price);
+                    return;
+                }
+            } catch (Exception ignored) {
+                // Skip this card if something goes wrong
+            }
         }
 
-        wait.click(buttons.get(positionOnPage));
-        System.out.println("Clicked View details");
+        throw new RuntimeException("Could not find a flight with price close to £" + expectedPrice);
     }
 
     private String extractReturnDuration(WebElement flightCard) {
