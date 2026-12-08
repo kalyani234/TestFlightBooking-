@@ -40,16 +40,16 @@ Selenium WebDriver automation using Page Object Model for the Booking.com flight
 - Google Chrome browser
 
 ## Setup & Run
-# Clone the repository
+### Clone the repository
 ```
 git clone https://github.com/kalyani234/TestFlightBooking-.git
 cd TestFlightBooking
 ```
 
-# Compile and run
+### Compile and run
 ```
 mvn clean compile exec:java -Dexec.mainClass="test.FlightBookingTest"
 ```
 
-# Test Results 
+### Test Results 
 <img width="609" height="445" alt="image" src="https://github.com/user-attachments/assets/afa3c077-5ef0-4fba-813d-9b4bdeaee20e" />
