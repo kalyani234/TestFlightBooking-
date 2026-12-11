@@ -48,4 +48,4 @@ Selenium WebDriver automation using Page Object Model for the Booking.com flight
 ```mvn clean compile exec:java -Dexec.mainClass="test.FlightBookingTest" ```
 
 ### Test Results 
-<img width="609" height="445" alt="image" src="https://github.com/user-attachments/assets/afa3c077-5ef0-4fba-813d-9b4bdeaee20e" />
+<img width="1085" height="434" alt="image" src="https://github.com/user-attachments/assets/b247fdeb-77c6-46e3-9733-e75de5d0b5f0" />
