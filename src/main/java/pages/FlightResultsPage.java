@@ -1,12 +1,9 @@
 package pages;
-
 import base.BasePage;
 import model.Flight;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +12,6 @@ import java.util.List;
  */
 public class FlightResultsPage extends BasePage {
 
-    // ===== Locators =====
     private final By viewDetailsButtons = By.xpath("//button[contains(.,'View details')]");
     private final By nextPageButton = By.xpath("//button[@aria-label='Next']");
     private final By sortByDropdown = By.xpath("//button[contains(@class,'Chip-module__root') and contains(.,'Sort by')]");
@@ -120,7 +116,6 @@ public class FlightResultsPage extends BasePage {
                     return;
                 }
             } catch (Exception ignored) {
-                // Skip this card if something goes wrong
             }
         }
 

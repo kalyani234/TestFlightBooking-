@@ -5,6 +5,7 @@ import model.Flight;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.testng.Assert;
 import pages.FlightDetailsPage;
 import pages.FlightResultsPage;
 import pages.FlightSearchPage;
@@ -23,7 +24,7 @@ public class FlightBookingTest {
     private static final double MAXIMUM_PRICE = 1000.0;
 
     private static final LocalDate DEPARTURE_DATE = LocalDate.now().plusDays(30);
-    private static final LocalDate RETURN_DATE = DEPARTURE_DATE.plusDays(7);
+    private static final LocalDate RETURN_DATE = DEPARTURE_DATE.plusDays(2);
 
     public static void main(String[] args) {
 
@@ -75,7 +76,6 @@ public class FlightBookingTest {
 
             while (true) {
                 System.out.println("\n========== PAGE " + currentPage + " ==========");
-
                 List<Flight> flightsOnPage = resultsPage.getFlightsOnCurrentPage(currentPage);
                 System.out.println("Flights on this page: " + flightsOnPage.size());
 
@@ -95,11 +95,6 @@ public class FlightBookingTest {
                 currentPage++;
             }
 
-            // ===== Step 5: Find the best flight =====
-            if (qualifyingFlights.isEmpty()) {
-                System.out.println("\nNo flights found between £" + MINIMUM_PRICE + " and £" + MAXIMUM_PRICE);
-                return;
-            }
 
             Flight bestFlight = qualifyingFlights.stream()
                     .min(Comparator.comparingDouble(Flight::getDurationInMinutes))
@@ -114,41 +109,58 @@ public class FlightBookingTest {
 
             // ===== Step 7: Verify "Your flight to New York" page =====
             detailsPage.waitUntilDetailsPageIsLoaded();
-
             System.out.println("\n--- Your flight to New York page ---");
-
-            boolean departureDateOk = detailsPage.isDateDisplayed(DEPARTURE_DATE);
-            boolean returnDateOk = detailsPage.isDateDisplayed(RETURN_DATE);
-            boolean flightTimeOk = detailsPage.isFlightTimeDisplayed(bestFlight.getReturnDuration());
-
             String detailsPrice = detailsPage.getDetailsPagePrice();
             System.out.println("Price on View details page: " + detailsPrice);
 
-            boolean detailsPriceOk = detailsPage.isPriceCloseTo(bestFlight.getPrice());
-
-            System.out.println("Start date displayed correctly: " + departureDateOk);
-            System.out.println("Return date displayed correctly: " + returnDateOk);
-            System.out.println("Flight time displayed correctly: " + flightTimeOk);
-            System.out.println("Price displayed correctly: " + detailsPriceOk);
-
-// ===== Step 8: Click Continue =====
+             // ===== Step 8: Click initial Continue =====
             detailsPage.clickContinueButton();
+
+             // ===== Step 9: Wait for four fare cards =====
+            detailsPage.waitUntilFareCardsAreLoaded();
+
+            // ===== Step 10: Select cheapest fare between £700 and £1000 =====
+            System.out.println("\n========== FARE SELECTION ==========");
+            double selectedFarePrice =
+                    detailsPage.selectCheapestFare(
+                            MINIMUM_PRICE,
+                            MAXIMUM_PRICE
+                    );
+
+                // Assertion 1: Verify selected fare is within budget
+            Assert.assertTrue(
+                    selectedFarePrice >= MINIMUM_PRICE
+                            && selectedFarePrice <= MAXIMUM_PRICE,
+                    "Selected fare is outside the required price range."
+            );
+
+                // ===== Step 11: Handle upgrade popup =====
+            detailsPage.handleUpgradePopupIfPresent();
+
+                // ===== Step 12: Wait for final checkout page =====
             detailsPage.waitUntilConfirmationPageIsLoaded();
 
-// ===== Step 9: Verify Checkout page (London to New York) =====
-            String checkoutPrice = detailsPage.getCheckoutPagePrice();
-            boolean checkoutPriceOk = detailsPage.isPriceCloseTo(bestFlight.getPrice());
+            // ===== Step 13: Verify final checkout price =====
+            double finalPrice = detailsPage.getCheckoutPriceAsDouble();
 
-            System.out.println("\n--- London to New York (Checkout) page ---");
-            System.out.println("Price on Checkout page: " + checkoutPrice);
-            System.out.println("Price displayed correctly: " + checkoutPriceOk);
 
-// ===== Final result =====
-            if (departureDateOk && returnDateOk && flightTimeOk && detailsPriceOk && checkoutPriceOk) {
-                System.out.println("\nTEST PASSED");
-            } else {
-                System.out.println("\nTEST COMPLETED WITH WARNINGS");
-            }
+            // Assertion 2: Checkout price must be positive
+            Assert.assertTrue(
+                    finalPrice > 0,
+                    "Checkout price is missing or invalid."
+            );
+
+            // Assertion 3 : Checkout price must match selected fare
+            Assert.assertEquals(
+                    finalPrice,
+                    selectedFarePrice,
+                    0.02,
+                    "Final checkout price does not match selected fare."
+            );
+
+            System.out.println("\n========== TEST PASSED ==========");
+            System.out.println("Selected fare: £" + selectedFarePrice);
+            System.out.println("Checkout price: £" + finalPrice);
 
         } finally {
             driver.close();

@@ -13,7 +13,6 @@ import java.util.List;
  */
 public class FlightSearchPage extends BasePage {
 
-    // ===== Locators =====
     private final By acceptCookiesButton = By.xpath("//button[normalize-space()='Accept']");
     private final By roundTripRadioButton = By.cssSelector("input[data-ui-name='input_search_type_roundtrip']");
     private final By originAirportButton = By.xpath("//button[contains(@data-ui-name,'input_location_from')]");
@@ -60,7 +59,6 @@ public class FlightSearchPage extends BasePage {
         WebElement searchBox = wait.waitUntilVisible(airportSearchInput);
         searchBox.clear();
         searchBox.sendKeys(cityName);
-
         wait.click(By.xpath(optionXpath));
     }
 
@@ -75,15 +73,10 @@ public class FlightSearchPage extends BasePage {
                     break;
                 }
             }
-
             if (chipToRemove == null) {
                 break;
             }
-
-            int countBefore = driver.findElements(selectedAirportChips).size();
             wait.click(chipToRemove);
-
-            // Wait until one chip is removed
             wait.waitUntilInvisible(selectedAirportChips);
         }
     }
